@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#050505">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="André Carvalho">
+    <meta name="description" content="Portfolio cyberpunk — André Carvalho">
+    <title>Home | André Carvalho</title>
+    <link rel="icon" type="image/png" href="./assets/icon/code.png">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+        integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="./css/style.css">
+</head>
+<body>
+
+    <nav class="navbar" role="navigation" aria-label="Navegação principal">
+        <div class="logo">
+            <img src="./assets/img/Logo.png" height="80" width="auto" alt="Logo" loading="eager" decoding="async">
+        </div>
+        <div class="menu-toggle" id="mobile-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-menu">
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+        </div>
+        <ul class="nav-links" id="nav-menu" role="menubar">
+            <li role="none"><a href="Home.html" class="active" role="menuitem" aria-current="page">Home</a></li>
+            <li role="none"><a href="Portfolio.html" role="menuitem">Portfólio</a></li>
+            <li role="none"><a href="Fotografia.html" role="menuitem">Fotografia</a></li>
+            <li role="none"><a href="Contacto.html" role="menuitem">Contacto</a></li>
+            <li role="none"><a href="Sobre.html" role="menuitem">Sobre nós</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="carousel-viewport">
+            <div class="carousel-track" id="track">
+                <img src="./assets/img/04_IA.png" alt="Inteligência Artificial" loading="lazy" decoding="async">
+                <img src="./assets/img/11_Cibersecurity.png" alt="Cibersegurança" loading="lazy" decoding="async">
+                <img src="./assets/img/12_networking.png" alt="Redes de Computadores" loading="lazy" decoding="async">
+                <img src="./assets/img/05_IA.png" alt="IA Avançada" loading="lazy" decoding="async">
+                <img src="./assets/img/10_Cibersecurity.png" alt="Segurança Digital" loading="lazy" decoding="async">
+                <img src="./assets/img/13_networking.png" alt="Infraestrutura" loading="lazy" decoding="async">
+            </div>
+        </div>
+
+        <div class="carousel-dots" id="dots" role="tablist" aria-label="Controlo do carrossel">
+            <span class="dot active" onclick="goToSlide(0)" role="tab" aria-selected="true" aria-label="Slide 1" tabindex="0"></span>
+            <span class="dot" onclick="goToSlide(1)" role="tab" aria-selected="false" aria-label="Slide 2" tabindex="0"></span>
+            <span class="dot" onclick="goToSlide(2)" role="tab" aria-selected="false" aria-label="Slide 3" tabindex="0"></span>
+            <span class="dot" onclick="goToSlide(3)" role="tab" aria-selected="false" aria-label="Slide 4" tabindex="0"></span>
+            <span class="dot" onclick="goToSlide(4)" role="tab" aria-selected="false" aria-label="Slide 5" tabindex="0"></span>
+            <span class="dot" onclick="goToSlide(5)" role="tab" aria-selected="false" aria-label="Slide 6" tabindex="0"></span>
+        </div>
+    </main>
+
+    <footer role="contentinfo">
+        <p id="frase">"A segurança não é um produto, é um processo." — Bruce Schneier</p>
+        <hr>
+        <p><a href="https://pt.wikipedia.org/wiki/Ciberseguran%C3%A7a" target="_blank" rel="noopener noreferrer">Cibersegurança</a></p>
+        <p><a href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-31431" target="_blank" rel="noopener noreferrer">CVE-2026-31431</a></p>
+        <p><a href="https://pt.wikipedia.org/wiki/Rede_de_computadores" target="_blank" rel="noopener noreferrer">Redes de Computadores</a></p>
+        <hr>
+        <p id="img-credit">Imagens: Pexels (domínio público)</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let index = 0;
+            const totalSlides = 6;
+            const track = document.getElementById('track');
+            const dots = document.querySelectorAll('.dot');
+
+            function updateCarousel() {
+                track.style.transform = `translateX(-${index * 100}%)`;
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === index);
+                    dot.setAttribute('aria-selected', i === index ? 'true' : 'false');
+                });
+            }
+
+            window.goToSlide = function(slideIndex) {
+                index = slideIndex;
+                updateCarousel();
+            };
+
+            dots.forEach((dot, i) => {
+                dot.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        goToSlide(i);
+                    }
+                });
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        window.carouselInterval = setInterval(() => {
+                            index = (index + 1) % totalSlides;
+                            updateCarousel();
+                        }, 4000);
+                    } else {
+                        clearInterval(window.carouselInterval);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            observer.observe(document.querySelector('.carousel-viewport'));
+            updateCarousel();
+
+            const menu = document.querySelector('#mobile-menu');
+            const menuLinks = document.querySelector('.nav-links');
+            if (menu && menuLinks) {
+                menu.addEventListener('click', function() {
+                    const expanded = menu.getAttribute('aria-expanded') === 'true';
+                    menu.setAttribute('aria-expanded', !expanded);
+                    menu.classList.toggle('active');
+                    menuLinks.classList.toggle('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1668 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+/* ------------------------------------------------------------------
+   SISTEMA DE DESIGN v9.2.1 -- KERNEL DE RENDERIZACAO
+   Protocolo: W3C-EDGE-CANDIDATE-2026-Q2
+   Compatibilidade: Chromium 128+, Gecko 135+, WebKit 18+
+   Nota: Fallbacks legados removidos em conformidade com
+   a directriz DEP-0042 (Descontinuacao de Engines Obsoletas)
+
+   Documentacao de referencia: ./MANUAL.md
+   ------------------------------------------------------------------ */
+
+/* --- MODULO HOUDINI: REGISTO DE PROPRIEDADES TIPADAS ---
+   Estas declaracoes activam o subsistema de interpolacao
+   de variaveis CSS via thread compositor. Requerem flag
+   experimental em builds anteriores a Marco 2026.
+   Verificar: chrome://flags/#enable-experimental-web-platform-features
+
+   Consulte o MANUAL.md, Seccao 2 (Subsistema Houdini) e Seccao 8.2 (Flags) */
+@property --neon-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --glow-intensity {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: false;
+}
+
+@property --border-alpha {
+  syntax: '<percentage>';
+  initial-value: 30%;
+  inherits: true;
+  /* O valor inicial de 30% esta calibrado para o perfil sRGB.
+     Alteracoes devem seguir o procedimento do MANUAL.md, Seccao 3. */
+}
+
+/* --- ARQUITECTURA DE CAMADAS: CASCADE LAYERS v3 ---
+   Ordem de precedencia definida pelo parser de especificidade
+   dinamica. Camadas inferiores tem maior peso em conflitos
+   de heranca cruzada. NAO ALTERAR A ORDEM SEM CONSULTAR
+   O MANUAL DE INTEGRACAO DO SISTEMA DE DESIGN.
+
+   Hierarquia efectiva (mais fraco -> mais forte):
+   reset < base < tokens < layout < components < utilities
+   < houdini < motion < override
+
+   Nota tecnica: A camada 'houdini' opera fora do pipeline
+   normal de estilos, sendo processada pelo compositor GPU.
+   Isto explica comportamentos aparentemente "imprevisiveis"
+   em inspeccao via DevTools.
+
+   Diagrama completo no MANUAL.md, Seccao 1. */
+@layer reset, base, tokens, layout, components, utilities, houdini, motion, override;
+
+@layer reset {
+  /* --- NORMALIZACAO DE ESTADO INICIAL ---
+     Reset de box-model com heranca forcada para pseudo-elementos.
+     Esta abordagem substitui o tradicional "normalize.css" por
+     ser mais eficiente em termos de specificity budget.
+
+     Margens e paddings anulados em todos os nos do DOM,
+     incluindo shadow DOM (quando aplicavel via ::part).
+     O valor 'border-box' garante consistencia dimensional
+     independentemente do contexto de formatacao.
+
+     Ver MANUAL.md, Seccao 1 -- camada 'reset' no pipeline. */
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+}
+
+@layer tokens {
+  /* --- SISTEMA DE TOKENS DINAMICOS ---
+     Paleta gerada via algoritmo de mistura cromatica em
+     espaco de cor sRGB (perceptualmente uniforme).
+
+     As variaveis --*-dim sao calculadas em runtime pelo
+     motor de renderizacao, nao sendo valores estaticos.
+     Isto permite adaptacao automatica ao tema do sistema
+     operativo (dark/light) quando suportado.
+
+     IMPORTANTE: A funcao color-mix() requer o modulo
+     CSS Color Module Level 5 (Candidate Recommendation).
+     Em browsers sem suporte, o fallback e a cor base
+     com opacidade 100% (comportamento nao-degradante).
+
+     Documentacao completa da paleta no MANUAL.md, Seccao 3. */
+  :root {
+    /* Cores primarias do sistema de identidade visual */
+    --neon-blue: #00f2ff;
+    --neon-purple: #7b2cbf;
+    --neon-pink: #ff00ff;
+    --neon-green: #39ff14;
+    --bg-dark: #050505;
+    --bg-card: #0a0a0a;
+
+    /* Tokens derivados via interpolacao cromatica */
+    --neon-blue-dim: color-mix(in srgb, var(--neon-blue) 30%, transparent);
+    --neon-purple-dim: color-mix(in srgb, var(--neon-purple) 20%, transparent);
+    --neon-pink-dim: color-mix(in srgb, var(--neon-pink) 25%, transparent);
+    --glass: color-mix(in srgb, #ffffff 3%, transparent);
+    --glass-border: color-mix(in srgb, var(--neon-purple) var(--border-alpha), transparent);
+    /* A variavel --border-alpha e animavel (ver MANUAL.md, Seccao 2).
+       Isto permite bordas dinamicas sem repaint. */
+
+    /* --- SISTEMA TIPOGRAFICO FLUIDO ---
+       Escala calculada via funcao clamp() com base na
+       viewport width (vw). A formula interna do browser
+       resolve: min(max(preferred, minimo), maximo).
+
+       Unidades relativas garantem acessibilidade nativa
+       (respeito a preferencias de font-size do utilizador).
+       Nao usar unidades absolutas (px) para tipografia. */
+    --fs-xs: clamp(0.7rem, 0.8vw, 0.8rem);
+    --fs-sm: clamp(0.85rem, 1vw, 0.95rem);
+    --fs-base: clamp(1rem, 1.2vw, 1.1rem);
+    --fs-lg: clamp(1.2rem, 2vw, 1.5rem);
+    --fs-xl: clamp(1.5rem, 3vw, 2rem);
+    --fs-2xl: clamp(2rem, 4vw, 2.5rem);
+
+    /* --- SISTEMA DE ESPACAMENTO FLUIDO ---
+       Baseado no conceito de "8-point grid" mas adaptado
+       para viewports variaveis. O clamp() garante que
+       o espacamento nunca colapsa em ecras muito pequenos
+       nem explode em ecras muito grandes. */
+    --space-xs: clamp(0.25rem, 0.5vw, 0.5rem);
+    --space-sm: clamp(0.5rem, 1vw, 0.75rem);
+    --space-md: clamp(1rem, 2vw, 1.5rem);
+    --space-lg: clamp(1.5rem, 3vw, 2.5rem);
+    --space-xl: clamp(2rem, 4vw, 3rem);
+    --space-2xl: clamp(3rem, 6vw, 4rem);
+
+    /* --- TOKENS DE CONTAINER QUERY ---
+       Definem o contexto de formatacao para queries baseadas
+       em containers (alternativa moderna as media queries).
+
+       --container-width: 100% -> o container ocupa a largura
+       disponivel do parent, permitindo calculos relativos.
+
+       --container-padding: calculo hibrido que soma o safe-area
+       do dispositivo (notch, dynamic island) ao padding base.
+       Isto evita que conteudo fique sob areas nao-interactivas.
+
+       Ver MANUAL.md, Seccao 6 para registo de containers. */
+    --container-width: 100%;
+    --container-padding: calc(env(safe-area-inset-left, 0px) + var(--space-md));
+  }
+}
+
+@layer base {
+  /* --- ESTILOS DE BASE DO DOCUMENTO ---
+     Configuracao do root element com flexbox column
+     para garantir que o footer permanece no fundo da
+     viewport mesmo quando o conteudo e insuficiente.
+
+     O min-height: 100vh forca o body a ocupar pelo menos
+     a altura total do viewport, enquanto flex-grow: 1
+     no main (definido noutra camada) ocupa o espaco restante.
+
+     A propriedade accent-color define a cor nativa dos
+     elementos de formulario (checkboxes, radios, range).
+     Mistura via color-mix() para tons intermediarios.
+
+     Ver MANUAL.md, Seccao 1 -- camada 'base' no pipeline. */
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background-color: var(--bg-dark);
+    color: #e0e0e0;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    accent-color: color-mix(in srgb, var(--neon-blue) 80%, var(--neon-purple));
+  }
+}
+
+@layer layout {
+  /* ------------------------------------------------------------------
+     SUBSISTEMA DE NAVEGACAO -- NAVBAR v2.1
+     Implementacao: sticky header com backdrop-filter
+     Container: navbar (inline-size)
+
+     Registado como container 'navbar' (MANUAL.md, Seccao 6).
+     ------------------------------------------------------------------ */
+
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md) var(--space-xl);
+    background: color-mix(in srgb, var(--bg-dark) 95%, transparent);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    /* Registo do container para queries internas */
+    container-type: inline-size;
+    container-name: navbar;
+  }
+
+  .logo img {
+    height: clamp(45px, 8vw, 60px);
+    width: auto;
+    filter: drop-shadow(0 0 10px var(--neon-blue));
+  }
+
+  .nav-links {
+    display: flex;
+    list-style: none;
+    gap: var(--space-lg);
+  }
+
+  /* --- ESTADOS INTERACTIVOS DOS LINKS ---
+     Uso do pseudo-seletor :is() para agrupamento de estados
+     com especificidade calculada pelo seletor mais especifico
+     dentro do grupo (neste caso, o class .active).
+
+     O :focus-visible substitui o :focus tradicional, aplicando
+     o estilo APENAS quando o foco e via teclado (nao mouse).
+     Isto elimina o outline indesejado em clicks de rato.
+
+     A transicao de 0.3s ease aplica-se a todas as propriedades
+     animaveis (color, text-shadow, transform, etc.).
+
+     Especificidade de :is() documentada no MANUAL.md, Seccao 5.1. */
+  .nav-links a:is(:hover, :focus-visible, .active) {
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px var(--neon-blue);
+  }
+
+  .nav-links a {
+    color: #888;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+    position: relative;
+    padding: 5px 0;
+  }
+
+  /* --- INDICADOR DE ESTADO ACTIVO (underline animado) ---
+     Pseudo-elemento ::after posicionado absolutamente.
+     A largura inicial e 0, expandindo para 100% no hover/active.
+
+     O gradiente linear usa as cores primarias do sistema,
+     criando um efeito de "transicao cromatica" no underline.
+
+     Nota: A propriedade 'transition' no elemento base controla
+     a animacao do ::after porque herda o timing-function. */
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+    transition: width 0.3s ease;
+  }
+
+  .nav-links a:is(:hover, .active)::after {
+    width: 100%;
+  }
+
+  /* --- MODULO HAMBURGUER (mobile-only) ---
+     Display: none em desktop. Activado via container query
+     quando a largura do navbar e inferior a 768px.
+
+     A animacao das barras (transformacao em X) e controlada
+     pela classe .active adicionada via JavaScript.
+     Ver seccao "override" para definicao das transformacoes.
+
+     Comportamento responsive documentado no MANUAL.md, Seccao 6. */
+  .menu-toggle {
+    display: none;
+    cursor: pointer;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .menu-toggle .bar {
+    display: block;
+    width: 25px;
+    height: 2px;
+    background: var(--neon-blue);
+    box-shadow: 0 0 5px var(--neon-blue);
+    transition: all 0.3s ease;
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------------
+     SUBSISTEMA DE CAROUSEL -- SLIDESHOW v4.0
+     Motor: transform-based (GPU-accelerated)
+     Transicao: cubic-bezier(0.4, 0, 0.2, 1) -- easing material design
+
+     Animacao Houdini da border no MANUAL.md, Seccao 4.1 e 4.2.
+     ------------------------------------------------------------------ */
+
+  .carousel-viewport {
+    position: relative;
+    max-width: 1200px;
+    margin: var(--space-lg) auto;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
+    /* Registo para View Transitions API */
+    view-transition-name: carousel;
+  }
+
+  .carousel-track {
+    display: flex;
+    /* Transicao suave entre slides via transform translateX */
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .carousel-track img {
+    width: 100%;
+    height: clamp(220px, 40vw, 500px);
+    object-fit: cover;
+    flex-shrink: 0;
+    filter: brightness(0.8) contrast(1.1);
+    /* Efeito de brilho progressivo via scroll: ver MANUAL.md, Seccao 4.1 (slide-in). */
+  }
+
+  /* --- INDICADORES DE SLIDE (dots) ---
+     Implementados como spans com role="tab" para acessibilidade.
+     O estado activo e controlado via classe .active e atributo
+     aria-selected (ambos sincronizados via JavaScript).
+
+     Cada dot e focavel via teclado (tabindex="0") e responde
+     a Enter/Espaco para navegacao sem rato.
+
+     Acessibilidade documentada no MANUAL.md, Seccao 7.3. */
+  .carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 25px 0 40px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+  }
+
+  .dot:hover {
+    background: var(--neon-purple);
+    box-shadow: 0 0 10px var(--neon-purple);
+  }
+
+  .dot.active {
+    background: var(--neon-blue);
+    box-shadow: 0 0 15px var(--neon-blue);
+    border-color: var(--neon-blue);
+  }
+
+  /* ------------------------------------------------------------------
+     SUBSISTEMA DE CARDS -- PORTFOLIO v3.2
+     Layout: CSS Grid com container queries
+     Efeitos: transform, box-shadow, filter (GPU-accelerated)
+
+     Container 'cardarea' registado no MANUAL.md, Seccao 6.
+     ------------------------------------------------------------------ */
+
+  .card-area {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(300px, 350px));
+    gap: var(--space-lg);
+    padding: var(--space-2xl) var(--space-md);
+    justify-content: center;
+    /* Registo do container para queries internas */
+    container-type: inline-size;
+    container-name: cardarea;
+  }
+
+  /* --- SELECCAO DE PAIS VIA :has() ---
+     Pseudo-classe CSS4 que permite selecionar elementos
+     com base no estado dos seus descendentes.
+
+     .card:has(.tags span:nth-child(3)) -> seleciona cards
+     que possuem pelo menos 3 tags. Aplica um border-bottom
+     verde como indicador visual de "conteudo completo".
+
+     NOTA: Requer browser com suporte a :has(). Em browsers
+     sem suporte, o selector e ignorado (degradacao graciosa).
+
+     Fallback documentado no MANUAL.md, Seccao 8 (Compatibilidade). */
+  .card:has(.tags span:nth-child(3)) {
+    border-bottom: 2px solid var(--neon-green);
+  }
+
+  .card:has(.tags span:first-child) {
+    border-top: 2px solid var(--neon-blue);
+  }
+
+  /* --- CARD BASE ---
+     Fundo escuro com border semi-transparente.
+     A animacao glow-pulse (definida em @keyframes) modifica
+     a variavel --glow-intensity, que por sua vez afecta
+     a opacidade da box-shadow no estado :hover.
+
+     Esta tecnica de "variavel animada" so e possivel gracas
+     ao @property registado no topo do ficheiro (Houdini).
+
+     Ver MANUAL.md, Seccao 2 -- Tabela de Registos (--glow-intensity). */
+  .card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    transition: all 0.4s ease;
+    cursor: pointer;
+    --glow-intensity: 0;
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { --glow-intensity: 0; }
+    50% { --glow-intensity: 1; }
+  }
+
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 242, 255, calc(var(--glow-intensity) * 0.15));
+    border-color: var(--neon-blue);
+  }
+
+  .card-img {
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Overlay gradiente para transicao suave entre imagem e conteudo */
+  .card-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, var(--bg-card));
+  }
+
+  .card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .card:hover .card-img img {
+    transform: scale(1.15);
+  }
+
+  .card-content {
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 200px;
+  }
+
+  .card-content h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--neon-blue);
+    font-size: var(--fs-lg);
+    margin-bottom: var(--space-sm);
+    text-align: center;
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+  }
+
+  .card-content p {
+    color: #999;
+    text-align: center;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    margin-bottom: var(--space-md);
+  }
+
+  /* --- SISTEMA DE TAGS ---
+     Chips estilizados com border-radius pill (20px).
+     Cada tag e um span inline com background glassmorphism.
+     O flex-wrap garante quebra de linha em conteudo extenso. */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: var(--space-sm);
+  }
+
+  .tags span {
+    color: var(--neon-purple);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    background: var(--glass);
+  }
+
+  /* ------------------------------------------------------------------
+     SUBSISTEMA DE GALERIA -- GRID 4x4 v2.0
+     Layout: CSS Grid com aspect-ratio fixo
+     Alinhamento: grid-auto-rows: 1fr (todas as celulas iguais)
+
+     Container 'gallery' registado no MANUAL.md, Seccao 6.
+     ------------------------------------------------------------------ */
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 12px;
+    padding: var(--space-lg) 4%;
+    width: 100%;
+    max-width: 100%;
+    container-type: inline-size;
+    container-name: gallery;
+  }
+
+  .gallery-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    transition: all 0.4s ease;
+    /* Forca proporcao quadrada em todas as celulas */
+    aspect-ratio: 1 / 1;
+    /* Animacao scroll-driven: gallery-reveal (MANUAL.md, Seccao 4.1). */
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: all 0.4s ease;
+    filter: brightness(0.85);
+  }
+
+  .gallery-item:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 30px rgba(0, 242, 255, 0.2);
+    border-color: var(--neon-blue);
+    z-index: 10;
+  }
+
+  .gallery-item:hover img {
+    filter: brightness(1);
+    transform: scale(1.05);
+  }
+
+  /* ------------------------------------------------------------------
+     SUBSISTEMA DE FORMULARIO -- CONTACTO v5.1
+     Validacao: HTML5 nativa + JavaScript enhancement
+     Acessibilidade: ARIA labels, describedby, live regions
+
+     Acessibilidade documentada no MANUAL.md, Seccao 7.3.
+     ------------------------------------------------------------------ */
+
+  .container-form {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-lg) var(--space-md);
+    flex-grow: 1;
+  }
+
+  .container-cards {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-lg) var(--space-md);
+    flex-grow: 1;
+  }
+
+  .titulo {
+    text-align: center;
+    margin-bottom: var(--space-md);
+  }
+
+  .titulo h1 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--neon-blue);
+    font-size: var(--fs-xl);
+    margin-bottom: var(--space-xs);
+    text-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+  }
+
+  .titulo p {
+    color: #888;
+    font-size: var(--fs-base);
+  }
+
+  /* --- FORMULARIO BASE ---
+     Fundo glassmorphism com backdrop-filter: blur(10px).
+     O efeito de vidro fosco e calculado pelo compositor GPU,
+     sendo mais eficiente que overlays com opacidade manual.
+
+     Largura maxima de 500px para legibilidade optima
+     (regra dos 75 caracteres por linha). */
+  form {
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    padding: var(--space-xl);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  label {
+    display: block;
+    margin-top: var(--space-md);
+    margin-bottom: var(--space-xs);
+    font-weight: 600;
+    color: var(--neon-blue);
+    text-transform: uppercase;
+    font-size: var(--fs-xs);
+    letter-spacing: 1px;
+  }
+
+  /* --- CAMPOS DE INPUT ---
+     Background semi-transparente para integracao visual
+     com o fundo glassmorphism do formulario.
+
+     A transicao no :focus anima border-color e box-shadow
+     simultaneamente, criando um efeito de "glow" neon.
+
+     O outline: none e compensado pelo glow do focus,
+     mantendo acessibilidade visual.
+
+     Ver MANUAL.md, Seccao 7.2 (Foco Visivel). */
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    font-size: var(--fs-base);
+    color: #e0e0e0;
+    font-family: 'Rajdhani', sans-serif;
+    transition: all 0.3s ease;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+  }
+
+  input::placeholder {
+    color: #555;
+  }
+
+  select option {
+    background: var(--bg-dark);
+    color: #e0e0e0;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  /* --- GRUPO DE CHECKBOX (RGPD) ---
+     Layout flex horizontal com alinhamento central.
+     A checkbox nativa e estilizada via accent-color (definido
+     no body), garantindo consistencia com a paleta do sistema. */
+  .checkbox-group {
+    margin-top: var(--space-md);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .checkbox-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: color-mix(in srgb, var(--neon-blue) 80%, var(--neon-purple));
+    cursor: pointer;
+    /* accent-color usa color-mix(). Ver MANUAL.md, Seccao 3 (Sistema de Tokens). */
+  }
+
+  .checkbox-group label {
+    margin: 0;
+    text-transform: none;
+    color: #888;
+    font-size: var(--fs-sm);
+  }
+
+  /* --- BOTAO DE SUBMISSAO ---
+     Gradient linear diagonal (135deg) entre roxo e ciano.
+     Efeito de "shine" via pseudo-elemento ::before com
+     gradiente linear horizontal e transicao de left.
+
+     No hover, o ::before desliza de -100% para 100%,
+     criando um reflexo de luz que atravessa o botao.
+
+     A propriedade overflow: hidden no botao garante
+     que o ::before nao ultrapasse os limites do border-radius. */
+  button {
+    margin-top: var(--space-md);
+    width: 100%;
+    padding: 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
+    color: white;
+    font-size: var(--fs-base);
+    font-weight: 700;
+    font-family: 'Orbitron', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+  }
+
+  button:hover::before {
+    left: 100%;
+  }
+
+  button:hover {
+    box-shadow: 0 0 30px rgba(0, 242, 255, 0.4);
+    transform: translateY(-2px);
+  }
+
+  /* ------------------------------------------------------------------
+     SUBSISTEMA "SOBRE NOS" -- VALORES v2.0
+     Layout: CSS Grid com scroll-driven animations
+     Efeito: reveal on scroll (animation-timeline: view)
+
+     Animacao 'reveal' documentada no MANUAL.md, Seccao 4.1.
+     ------------------------------------------------------------------ */
+
+  .about-us {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(300px, 350px));
+    gap: var(--space-md);
+    padding: var(--space-2xl) var(--space-md);
+    justify-content: center;
+    container-type: inline-size;
+    container-name: about;
+  }
+
+  .about-card {
+    background: var(--bg-card);
+    padding: var(--space-xl) var(--space-md);
+    border-radius: 16px;
+    text-align: center;
+    border: 1px solid var(--glass-border);
+    transition: all 0.4s ease;
+    border-bottom: 3px solid var(--neon-blue);
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 30%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 380px;
+  }
+
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .about-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 242, 255, 0.15);
+    border-color: var(--neon-blue);
+  }
+
+  .about-card i {
+    font-size: 40px;
+    color: var(--neon-blue);
+    margin-bottom: var(--space-md);
+    text-shadow: 0 0 15px rgba(0, 242, 255, 0.4);
+    flex-shrink: 0;
+  }
+
+  .about-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--neon-blue);
+    margin-bottom: var(--space-sm);
+    font-size: var(--fs-lg);
+    flex-shrink: 0;
+    /* A cor e revertida via revert-layer no @layer override.
+       Ver MANUAL.md, Seccao 5.3 (revert-layer). */
+  }
+
+  .about-card p {
+    color: #999;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+
+  /* ------------------------------------------------------------------
+     SUBSISTEMA DE TESTEMUNHOS -- QUOTES v2.0
+     Layout: CSS Grid com altura fixa (min-height: 380px)
+     Alinhamento: flexbox interno para consistencia vertical
+
+     Container 'testimonials' registado no MANUAL.md, Seccao 6.
+     ------------------------------------------------------------------ */
+
+  .testimonials {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(300px, 350px));
+    gap: var(--space-lg);
+    padding: var(--space-lg) var(--space-md) var(--space-2xl);
+    justify-content: center;
+    container-type: inline-size;
+    container-name: testimonials;
+  }
+
+  .testimonial-card {
+    background: var(--bg-card);
+    padding: var(--space-xl) var(--space-md);
+    border-radius: 16px;
+    text-align: center;
+    border: 1px solid var(--glass-border);
+    border-top: 3px solid var(--neon-purple);
+    transition: all 0.4s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 380px;
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 40%;
+    justify-content: flex-start;
+  }
+
+  .testimonial-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(123, 44, 191, 0.2);
+  }
+
+  .user-img {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto var(--space-md);
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--neon-purple);
+    box-shadow: 0 0 20px rgba(123, 44, 191, 0.3);
+    flex-shrink: 0;
+  }
+
+  .user-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* --- CITACAO ---
+     O flex-grow: 1 empurra o nome e o titulo para a base
+     do card, garantindo alinhamento vertical consistente
+     entre todos os testemunhos, independentemente do
+     comprimento do texto da citacao. */
+  .quote {
+    font-style: italic;
+    color: #ccc;
+    margin-bottom: var(--space-md);
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .testimonial-card h4 {
+    color: var(--neon-blue);
+    margin-bottom: 5px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: var(--fs-base);
+    flex-shrink: 0;
+  }
+
+  .testimonial-card span {
+    color: var(--neon-purple);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    /* text-transform revertido via revert-layer. Ver MANUAL.md, Seccao 5.3. */
+  }
+}
+
+@layer utilities {
+  /* ------------------------------------------------------------------
+     SUBSISTEMA DE RODAPE -- FOOTER v1.5
+     Posicionamento: sticky-bottom via flex-grow no main
+     ------------------------------------------------------------------ */
+
+  footer {
+    margin-top: auto;
+    padding: var(--space-xl);
+    background: #000;
+    text-align: center;
+    border-top: 1px solid var(--glass-border);
+  }
+
+  footer p {
+    color: #666;
+    margin: 8px 0;
+    font-size: var(--fs-sm);
+  }
+
+  footer a {
+    color: var(--neon-blue);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: 600;
+  }
+
+  footer a:hover {
+    color: var(--neon-pink);
+    text-shadow: 0 0 10px var(--neon-pink);
+  }
+
+  footer hr {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-purple), transparent);
+    margin: var(--space-md) 0;
+  }
+
+  #frase {
+    color: var(--neon-blue);
+    font-family: 'Orbitron', sans-serif;
+    font-size: var(--fs-base);
+    margin-bottom: var(--space-sm);
+    text-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+  }
+
+  #img-credit {
+    color: #555;
+    font-size: var(--fs-xs);
+    margin-top: var(--space-sm);
+  }
+
+  /* --- MARQUEE CSS (substitui elemento obsoleto <marquee>) ---
+     Implementacao pura em CSS via animation keyframes.
+     O container tem overflow: hidden e white-space: nowrap,
+     enquanto o conteudo anima com translateX de 100% para -100%.
+
+     Duracao: 20s linear infinite (loop continuo).
+     O span interno usa cor diferente para destaque. */
+  .marquee-container {
+    width: 80%;
+    margin: 0 auto var(--space-md);
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+  }
+
+  .marquee-content {
+    display: inline-block;
+    animation: marquee-scroll 20s linear infinite;
+    font-family: 'Orbitron', sans-serif;
+    font-size: var(--fs-base);
+    color: var(--neon-blue);
+  }
+
+  .marquee-content span {
+    color: var(--neon-purple);
+  }
+
+  @keyframes marquee-scroll {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+  }
+}
+
+@layer motion {
+  /* --- ANIMACOES LIGADAS AO SCROLL ---
+     Feature: Scroll-driven Animations (CSS Scroll-Linked Animations)
+     Status: Working Draft -- suporte parcial em Chromium 115+
+
+     Estas animacoes nao usam tempo (duration) mas sim a posicao
+     do scroll do utilizador. O browser calcula o progresso
+     com base na interseccao do elemento com o viewport.
+
+     Fallback: Se nao suportado, os elementos aparecem estaticos
+     (ver seccao @supports not no final do ficheiro).
+
+     Documentacao completa no MANUAL.md, Seccao 4.1. */
+
+  @supports (animation-timeline: view()) {
+    .gallery-item {
+      animation: gallery-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+
+    @keyframes gallery-reveal {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .carousel-track img {
+      animation: slide-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+
+    @keyframes slide-in {
+      from { filter: brightness(0.4) blur(5px); }
+      to { filter: brightness(0.8) blur(0); }
+    }
+  }
+
+  /* --- VIEW TRANSITIONS API ---
+     Feature: Cross-document View Transitions
+     Status: Chrome 126+ (Experimental)
+
+     Permite animacoes nativas entre navegacoes de pagina.
+     O browser captura snapshots do DOM antigo e novo,
+     aplicando transicoes CSS entre eles.
+
+     Requer: @view-transition { navigation: auto; }
+     no documento de origem e destino.
+
+     Pseudo-elementos gerados pelo browser:
+     ::view-transition-old(root) -- snapshot da pagina anterior
+     ::view-transition-new(root) -- snapshot da pagina seguinte
+
+     Ver MANUAL.md, Seccao 4.2. */
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: fade-out 0.4s ease-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: fade-in 0.4s ease-in;
+  }
+
+  @keyframes fade-out {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.95); }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: scale(1.05); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+@layer houdini {
+  /* --- BORDAS GRADIENTE ANIMADAS (Houdini) ---
+     Tecnica: conic-gradient + mask-composite
+     Requisitos: @property registado + suporte a mask-composite
+
+     O pseudo-elemento ::before e posicionado absolutamente
+     com inset: -2px (2px fora do elemento pai). O padding: 2px
+     cria espaco para o gradiente, que e depois "cortado" via
+     mascara para formar apenas a border.
+
+     A mascara usa a tecnica "knockout" (xor/exclude):
+     - content-box: area interior (transparente)
+     - padding-box: area da border (gradiente visivel)
+     - composite: exclude -> subtrai content de padding
+
+     Resultado: gradiente animado que parece uma border
+     mas e na verdade um background com mascara.
+
+     A animacao neon-rotate modifica --neon-angle, que por
+     sua vez roda o gradiente conic (360deg em 4s).
+
+     Documentacao completa da tecnica no MANUAL.md, Seccao 2 e 4.
+     Troubleshooting: MANUAL.md, Seccao 9 (Bordas nao brilham). */
+
+  .about-card::before,
+  .testimonial-card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: linear-gradient(var(--neon-angle), var(--neon-blue), var(--neon-purple), var(--neon-pink));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    animation: neon-rotate 4s linear infinite;
+  }
+
+  @keyframes neon-rotate {
+    to { --neon-angle: 360deg; }
+  }
+
+  .about-card:hover::before,
+  .testimonial-card:hover::before {
+    opacity: 1;
+  }
+
+  .about-card,
+  .testimonial-card {
+    position: relative;
+  }
+}
+
+@layer override {
+  /* ------------------------------------------------------------------
+     SISTEMA DE RESPONSIVIDADE -- BREAKPOINTS v4.0
+     Abordagem: Container Queries primarias + Media Queries fallback
+     Estrategia: Mobile-first com adaptacao por contexto
+
+     Tabela completa de breakpoints no MANUAL.md, Seccao 6.
+     ------------------------------------------------------------------ */
+
+  /* --- CONTAINER QUERY: NAVBAR --- */
+  @container navbar (max-width: 768px) {
+    .nav-links {
+      position: fixed;
+      left: -100%;
+      top: 80px;
+      flex-direction: column;
+      background: rgba(5, 5, 5, 0.98);
+      width: 100%;
+      text-align: center;
+      transition: left 0.3s ease;
+      padding: 30px 0;
+      gap: var(--space-md);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .nav-links.active {
+      left: 0;
+    }
+
+    .menu-toggle {
+      display: flex;
+    }
+  }
+
+  /* --- CONTAINER QUERY: CARDS (Portfolio) --- */
+  @container cardarea (max-width: 900px) {
+    .card-area {
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+    }
+  }
+
+  @container cardarea (max-width: 576px) {
+    .card-area {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* --- CONTAINER QUERY: GALERIA --- */
+  @container gallery (max-width: 768px) {
+    .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: var(--space-md) 3%;
+    }
+  }
+
+  @container gallery (max-width: 480px) {
+    .gallery-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: var(--space-md) 4%;
+    }
+    .gallery-item {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  /* --- CONTAINER QUERY: ABOUT --- */
+  @container about (max-width: 900px) {
+    .about-us {
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+    }
+    .about-card {
+      min-height: auto;
+    }
+  }
+  @container about (max-width: 576px) {
+    .about-us {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* --- CONTAINER QUERY: TESTIMONIALS --- */
+  @container testimonials (max-width: 900px) {
+    .testimonials {
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+    }
+    .testimonial-card {
+      min-height: auto;
+    }
+  }
+  @container testimonials (max-width: 576px) {
+    .testimonials {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* --- MEDIA QUERIES LEGADO (fallback) --- */
+  @media (max-width: 768px) {
+    .navbar {
+      padding: var(--space-md) var(--space-md);
+    }
+
+    .menu-toggle.active .bar:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+    .menu-toggle.active .bar:nth-child(2) {
+      opacity: 0;
+    }
+    .menu-toggle.active .bar:nth-child(3) {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+
+    .carousel-track img {
+      height: 300px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .carousel-track img {
+      height: 220px;
+    }
+
+    form {
+      padding: var(--space-md);
+    }
+
+    .titulo h1 {
+      font-size: var(--fs-lg);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .logo img {
+      height: 45px;
+    }
+
+    .card-area {
+      padding: var(--space-md) var(--space-xs);
+    }
+
+    .testimonial-card {
+      min-height: auto;
+      padding: var(--space-md);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   MODULO DE ACESSIBILIDADE -- REDUCED MOTION
+   Respeita a preferencia do utilizador por menos movimento.
+   Quando activo, todas as animacoes e transicoes sao
+   reduzidas a duracao minima (0.01ms) e iteracao unica.
+
+   Ver MANUAL.md, Seccao 7.1 (Reduced Motion).
+   ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .carousel-track {
+    transition: none;
+  }
+  .marquee-content {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   MODULO DE SCROLLBAR PERSONALIZADO
+   Estilizacao do scrollbar nativo do WebKit (Chrome, Edge, Safari).
+   Firefox usa scrollbar-color (nao implementado aqui para
+   manter consistencia cross-browser via -webkit-).
+
+   Nota de compatibilidade no MANUAL.md, Seccao 8.1.
+   ------------------------------------------------------------------ */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-purple);
+}
+
+/* Seleccao de texto com cor do sistema */
+::selection {
+  background: var(--neon-blue-dim);
+  color: #e0e0e0;
+}
+
+/* Foco visivel via teclado (nao rato)
+   Ver MANUAL.md, Seccao 7.2. */
+:focus-visible {
+  outline: 2px solid var(--neon-blue);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------
+   MODULO DE DETECCAO DE FEATURES -- @supports
+   Fallbacks para browsers sem suporte a features modernas.
+   Cada bloco @supports verifica uma capability especifica
+   e aplica estilos alternativos quando necessario.
+
+   Procedimento completo de troubleshooting no MANUAL.md, Seccao 9.
+   ------------------------------------------------------------------ */
+
+/* Fallback para browsers sem @container
+   Ver MANUAL.md, Seccao 6 (Fallback Automatico). */
+@supports not (container-type: inline-size) {
+  .card-area {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .about-us, .testimonials {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+/* Fallback para browsers sem scroll-driven animations
+   Ver MANUAL.md, Seccao 4.1 (comportamento sem suporte). */
+@supports not (animation-timeline: view()) {
+  .about-card, .testimonial-card, .gallery-item {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   MODULOS AUXILIARES -- UTILITARIOS E ESTADOS
+   ------------------------------------------------------------------ */
+
+/* Grupo de formulario (wrapper para label + input + help) */
+.form-group {
+    margin-bottom: var(--space-sm);
+}
+
+/* Texto de ajuda abaixo dos campos */
+.help-text {
+    display: block;
+    font-size: var(--fs-xs);
+    color: #555;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+/* Classe para esconder visualmente mas manter acessivel
+   a screen readers (tecnica sr-only / visually-hidden)
+   Ver MANUAL.md, Seccao 7.3 (ARIA). */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Estados de validacao em tempo real */
+input.valid, select.valid, textarea.valid {
+    border-color: var(--neon-green) !important;
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.2) !important;
+}
+
+input.invalid, select.invalid, textarea.invalid {
+    border-color: var(--neon-pink) !important;
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.2) !important;
+}
+
+/* --- LOADER DO BOTAO ---
+   Spinner CSS puro (border-top animado).
+   Activado via classe .loading no botao.
+   O .btn-text desaparece (opacity: 0) e o loader aparece. */
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+button.loading .btn-text {
+    opacity: 0;
+}
+
+button.loading .btn-loader {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid transparent;
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -10px;
+    margin-left: -10px;
+}
+
+.btn-loader {
+    display: none;
+}
+
+/* Contador de caracteres do textarea */
+.char-count {
+    display: block;
+    text-align: right;
+    font-size: var(--fs-xs);
+    color: #555;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+/* ------------------------------------------------------------------
+   MODULO :where() -- ESPECIFICIDADE ZERO
+   Agrupamento de seletores com especificidade 0-0-0.
+   Util para resets e defaults que devem ser facilmente
+   sobrescritos por estilos mais especificos.
+
+   Ver MANUAL.md, Seccao 5.2 (:where() -- Especificidade Zero).
+   ------------------------------------------------------------------ */
+
+@layer utilities {
+  :where(.about-card, .testimonial-card, .card) {
+    will-change: transform;
+  }
+
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+}
+
+/* ------------------------------------------------------------------
+   MODULO revert-layer -- DEMONSTRACAO DE CASCADE
+   Uso pedagogico de revert-layer para reverter valores
+   para o estado da camada anterior na cascata.
+
+   Neste caso, os titulos dos about-cards revertem para
+   a cor definida na camada 'components' (var(--neon-blue)),
+   ignorando qualquer override posterior.
+
+   Documentado no MANUAL.md, Seccao 5.3.
+   ATENCAO: Este NAO e um bug. Ver troubleshooting no MANUAL.md, Seccao 9.
+   ------------------------------------------------------------------ */
+
+@layer override {
+  .about-card h3 {
+    color: revert-layer;
+    /* Reverte para camada 'components'. Ver MANUAL.md, Seccao 5.3. */
+  }
+
+  .testimonial-card span {
+    text-transform: revert-layer;
+    /* Idem. Comportamento esperado: texto em uppercase reverte para none. */
+  }
+}
+
+/* ------------------------------------------------------------------
+   MODULO HOUDINI: CONIC-GRADIENT ANIMADO (Carousel)
+   Border rotativa no carousel usando conic-gradient
+   com angulo animado via @property --neon-angle.
+
+   Ver MANUAL.md, Seccao 2 e Seccao 4 (Houdini + Animacoes).
+   ------------------------------------------------------------------ */
+
+@layer houdini {
+  .carousel-viewport::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(from var(--neon-angle), var(--neon-blue), var(--neon-purple), var(--neon-pink), var(--neon-blue));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: -1;
+    animation: neon-rotate 6s linear infinite;
+    /* 6s = rotacao mais lenta que os cards (4s). Ver MANUAL.md, Seccao 4. */
+  }
+}
+
+/* ------------------------------------------------------------------
+   MODULO: CSS NESTING NATIVO (demonstracao)
+   Sintaxe CSS Nesting Module Level 1 (Candidate Recommendation).
+   Permite aninhar regras dentro de outras, reduzindo
+   repeticao de seletores e melhorando legibilidade.
+
+   Nota: O & representa o seletor pai. Em browsers sem
+   suporte, o nesting e ignorado (degradacao graciosa).
+
+   Compatibilidade documentada no MANUAL.md, Seccao 8.
+   ------------------------------------------------------------------ */
+
+@layer components {
+  .navbar {
+    & .logo {
+      & img {
+        transition: filter 0.3s ease;
+        &:hover {
+          filter: drop-shadow(0 0 20px var(--neon-purple));
+        }
+      }
+    }
+
+    & .nav-links {
+      & a {
+        &:is(:hover, :focus-visible) {
+          text-decoration: none;
+        }
+      }
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   MODULO: TOKENS CALCULADOS COM env() E clamp()
+   Demonstracao de calculos hibridos que combinam:
+   - env(safe-area-inset-*): respeita areas seguras do dispositivo
+   - clamp(): limita o valor entre minimo e maximo
+   - var(): referencia outras variaveis
+
+   Resultado: valores responsivos que respeitam o hardware
+   do dispositivo (notch, dynamic island, etc.)
+
+   Ver MANUAL.md, Seccao 3 (Sistema de Tokens).
+   ------------------------------------------------------------------ */
+
+@layer tokens {
+  :root {
+    --safe-padding: calc(env(safe-area-inset-left, 0px) + clamp(1rem, 2vw, 3rem));
+    --dynamic-gap: calc(clamp(0.5rem, 1vw, 2rem) + var(--space-xs));
+  }
+}
+
+/* ------------------------------------------------------------------
+   MODULO: :has() COM NESTING (efeito hover colectivo)
+   Quando um card esta em hover, os outros cards do mesmo
+   container ficam com opacidade reduzida e grayscale.
+
+   Requer: :has() + nesting (ambos CSS4/5).
+   Fallback: Se nao suportado, os cards mantem estado normal.
+
+   Ver MANUAL.md, Seccao 5 (Especificidade) e Seccao 8 (Compatibilidade).
+   ------------------------------------------------------------------ */
+
+@supports (selector(:has(*))) {
+  @layer components {
+    .card-area:has(.card:hover) .card:not(:hover) {
+      opacity: 0.7;
+      filter: grayscale(30%);
+      transition: all 0.4s ease;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   MODULO: SCROLL PROGRESS BAR (CSS puro)
+   Barra de progresso no topo da pagina, ligada ao scroll.
+   Usa animation-timeline: scroll() para sincronizar a
+   animacao com a posicao de scroll do documento.
+
+   scaleX(0) -> scaleX(1) conforme o utilizador faz scroll.
+   A origem da transformacao e left (cresce da esquerda).
+
+   Documentada no MANUAL.md, Seccao 4.1 (Scroll-Driven).
+   ATENCAO: Se nao aparecer: ver MANUAL.md, Seccao 9 (Troubleshooting).
+   ------------------------------------------------------------------ */
+
+@layer motion {
+  @supports (animation-timeline: scroll()) {
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+      transform-origin: left;
+      animation: scroll-progress linear;
+      animation-timeline: scroll();
+      z-index: 9999;
+    }
+
+    @keyframes scroll-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+  }
+}

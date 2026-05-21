@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="André Carvalho">
+    <meta name="description" content="Portfolio cyberpunk — André Carvalho">
+    <title>Fotografia | André Carvalho</title>
+    <link rel="icon" type="image/png" href="./assets/icon/code.png">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+        integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="./css/style.css">
+</head>
+<body>
+
+    <nav class="navbar" role="navigation" aria-label="Navegação principal">
+        <div class="logo">
+            <img src="./assets/img/Logo.png" height="80" width="auto" alt="Logo" loading="eager" decoding="async">
+        </div>
+        <div class="menu-toggle" id="mobile-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-menu">
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+        </div>
+        <ul class="nav-links" id="nav-menu" role="menubar">
+            <li role="none"><a href="Home.html" role="menuitem">Home</a></li>
+            <li role="none"><a href="Portfolio.html" role="menuitem">Portfólio</a></li>
+            <li role="none"><a href="Fotografia.html" class="active" role="menuitem" aria-current="page">Fotografia</a></li>
+            <li role="none"><a href="Contacto.html" role="menuitem">Contacto</a></li>
+            <li role="none"><a href="Sobre.html" role="menuitem">Sobre nós</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="gallery-grid" id="galeria" role="region" aria-label="Galeria fotográfica">
+            <figure class="gallery-item">
+                <img src="./assets/img/07_SI.png" alt="Sistemas de Informação" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/01_00294.png" alt="Redes" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/06_IA.png" alt="IA" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/24_Cibersecurity.png" alt="Cibersegurança" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/03_00294.png" alt="Redes" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/06_00294.png" alt="Redes" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/13_networking.png" alt="Networking" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/01_IA.png" alt="IA" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/04_programar_codificar.png" alt="Programar" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/01_programar_codificar.png" alt="Programar" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/02_IA.png" alt="IA" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/05_Cibersecurity.png" alt="Cibersegurança" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/18_SDLC.png" alt="SDLC" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/02_00294.png" alt="IA" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/05_woman IA.png" alt="Woman IA" loading="lazy" decoding="async">
+            </figure>
+            <figure class="gallery-item">
+                <img src="./assets/img/01_man.png" alt="Man" loading="lazy" decoding="async">
+            </figure>
+        </div>
+    </main>
+
+    <footer role="contentinfo">
+        <div class="marquee-container" id="bottom">
+            <div class="marquee-content">
+                Bem-vindos à minha Galeria Fotográfica...
+                <span>"Esta galeria representa os pilares da informática actual"</span>
+                Bem-vindos à minha Galeria Fotográfica...
+            </div>
+        </div>
+        <hr>
+        <p><a href="https://pt.wikipedia.org/wiki/Ciberseguran%C3%A7a" target="_blank" rel="noopener noreferrer">Cibersegurança</a></p>
+        <p><a href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-31431" target="_blank" rel="noopener noreferrer">CVE-2026-31431</a></p>
+        <p><a href="https://pt.wikipedia.org/wiki/Rede_de_computadores" target="_blank" rel="noopener noreferrer">Redes de Computadores</a></p>
+        <hr>
+        <p id="img-credit">Imagens: Pexels (domínio público)</p>
+    </footer>
+
+    <script>
+        const menu = document.querySelector('#mobile-menu');
+        const menuLinks = document.querySelector('.nav-links');
+        if (menu && menuLinks) {
+            menu.addEventListener('click', function() {
+                const expanded = menu.getAttribute('aria-expanded') === 'true';
+                menu.setAttribute('aria-expanded', !expanded);
+                menu.classList.toggle('active');
+                menuLinks.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>

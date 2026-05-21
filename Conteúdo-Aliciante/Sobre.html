@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="André Carvalho">
+    <meta name="description" content="Portfolio cyberpunk — André Carvalho">
+    <title>Sobre nós | André Carvalho</title>
+    <link rel="icon" type="image/png" href="./assets/icon/code.png">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+        integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="./css/style.css">
+</head>
+<body>
+
+    <nav class="navbar" role="navigation" aria-label="Navegação principal">
+        <div class="logo">
+            <img src="./assets/img/Logo.png" height="80" width="auto" alt="Logo" loading="eager" decoding="async">
+        </div>
+        <div class="menu-toggle" id="mobile-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-menu">
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+        </div>
+        <ul class="nav-links" id="nav-menu" role="menubar">
+            <li role="none"><a href="Home.html" role="menuitem">Home</a></li>
+            <li role="none"><a href="Portfolio.html" role="menuitem">Portfólio</a></li>
+            <li role="none"><a href="Fotografia.html" role="menuitem">Fotografia</a></li>
+            <li role="none"><a href="Contacto.html" role="menuitem">Contacto</a></li>
+            <li role="none"><a href="Sobre.html" class="active" role="menuitem" aria-current="page">Sobre nós</a></li>
+        </ul>
+    </nav>
+
+    <main class="container-cards">
+        <section class="about-us" aria-labelledby="about-title">
+            <h2 id="about-title" class="visually-hidden">Os nossos valores</h2>
+
+            <article class="about-card">
+                <i class="fas fa-history" aria-hidden="true"></i>
+                <h3>História</h3>
+                <p>Projeto pessoal nascido da paixão por cibersegurança, programação e design. Desde o início focado em criar soluções robustas e interfaces com identidade.</p>
+            </article>
+
+            <article class="about-card">
+                <i class="fas fa-bullseye" aria-hidden="true"></i>
+                <h3>Missão</h3>
+                <p>Desenvolver projetos que unam segurança, performance e estética. Código limpo, design intencional, zero atalhos.</p>
+            </article>
+
+            <article class="about-card">
+                <i class="fas fa-eye" aria-hidden="true"></i>
+                <h3>Visão</h3>
+                <p>Ser referência em desenvolvimento web com foco em cibersegurança, contribuindo para um ecossistema digital mais seguro.</p>
+            </article>
+        </section>
+
+        <section class="testimonials" aria-labelledby="testimonials-title">
+            <h2 id="testimonials-title" class="visually-hidden">Testemunhos</h2>
+
+            <article class="testimonial-card">
+                <div class="user-img">
+                    <img src="./assets/img/01_00294.png" alt="Júlia Marques" loading="lazy" decoding="async">
+                </div>
+                <blockquote class="quote">
+                    <p>"A implementação do sistema de monitorização trouxe uma tranquilidade que não conhecíamos há anos. Agora dormimos descansados."</p>
+                </blockquote>
+                <h4>Júlia Marques</h4>
+                <span>CEO, DataShield</span>
+            </article>
+
+            <article class="testimonial-card">
+                <div class="user-img">
+                    <img src="./assets/img/05_Cibersecurity.png" alt="Vasco Teixeira" loading="lazy" decoding="async">
+                </div>
+                <blockquote class="quote">
+                    <p>"Depois da migração para a nova infraestrutura, o uptime dos nossos serviços subiu para 99,9%. Trabalho impecável."</p>
+                </blockquote>
+                <h4>Vasco Teixeira</h4>
+                <span>CTO, CloudNest</span>
+            </article>
+
+            <article class="testimonial-card">
+                <div class="user-img">
+                    <img src="./assets/img/04_IA.png" alt="Luna Ferreira" loading="lazy" decoding="async">
+                </div>
+                <blockquote class="quote">
+                    <p>"O redesign da plataforma não só ficou lindo como resolveu todos os problemas de acessibilidade. Os utilizadores adoraram."</p>
+                </blockquote>
+                <h4>Luna Ferreira</h4>
+                <span>Product Owner, PixelFlow</span>
+            </article>
+        </section>
+    </main>
+
+    <footer role="contentinfo">
+        <p id="frase">"A segurança não é um produto, é um processo." — Bruce Schneier</p>
+        <hr>
+        <p><a href="https://pt.wikipedia.org/wiki/Ciberseguran%C3%A7a" target="_blank" rel="noopener noreferrer">Cibersegurança</a></p>
+        <p><a href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-31431" target="_blank" rel="noopener noreferrer">CVE-2026-31431</a></p>
+        <p><a href="https://pt.wikipedia.org/wiki/Rede_de_computadores" target="_blank" rel="noopener noreferrer">Redes de Computadores</a></p>
+        <hr>
+        <p id="img-credit">Imagens: Pexels (domínio público)</p>
+    </footer>
+
+    <script>
+        const menu = document.querySelector('#mobile-menu');
+        const menuLinks = document.querySelector('.nav-links');
+        if (menu && menuLinks) {
+            menu.addEventListener('click', function() {
+                const expanded = menu.getAttribute('aria-expanded') === 'true';
+                menu.setAttribute('aria-expanded', !expanded);
+                menu.classList.toggle('active');
+                menuLinks.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>

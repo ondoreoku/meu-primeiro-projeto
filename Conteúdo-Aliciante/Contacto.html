@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="André Carvalho">
+    <meta name="description" content="Portfolio cyberpunk — André Carvalho">
+    <title>Contacto | André Carvalho</title>
+    <link rel="icon" type="image/png" href="./assets/icon/code.png">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+        integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="./css/style.css">
+</head>
+<body>
+
+    <nav class="navbar" role="navigation" aria-label="Navegação principal">
+        <div class="logo">
+            <img src="./assets/img/Logo.png" height="80" width="auto" alt="Logo" loading="eager" decoding="async">
+        </div>
+        <div class="menu-toggle" id="mobile-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-menu">
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+        </div>
+        <ul class="nav-links" id="nav-menu" role="menubar">
+            <li role="none"><a href="Home.html" role="menuitem">Home</a></li>
+            <li role="none"><a href="Portfolio.html" role="menuitem">Portfólio</a></li>
+            <li role="none"><a href="Fotografia.html" role="menuitem">Fotografia</a></li>
+            <li role="none"><a href="Contacto.html" class="active" role="menuitem" aria-current="page">Contacto</a></li>
+            <li role="none"><a href="Sobre.html" role="menuitem">Sobre nós</a></li>
+        </ul>
+    </nav>
+
+    <main class="container-form">
+        <section class="titulo" aria-labelledby="form-title">
+            <h1 id="form-title">Inscrição no Curso</h1>
+            <p>Preenche o formulário abaixo</p>
+        </section>
+
+        <form action="mailto:formando.formando@gmail.com" method="post" enctype="text/plain" novalidate id="contact-form" aria-label="Formulário de contacto">
+            <div class="form-group">
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" name="nome" required minlength="3" maxlength="100" pattern="[A-Za-zÀ-ÿ\s]{3,}" aria-required="true" aria-describedby="nome-help">
+                <span id="nome-help" class="help-text">Mínimo 3 caracteres, apenas letras.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required aria-required="true" aria-describedby="email-help" inputmode="email" autocomplete="email">
+                <span id="email-help" class="help-text">Formato: nome@dominio.pt</span>
+            </div>
+
+            <div class="form-group">
+                <label for="telefone">Telefone</label>
+                <input type="tel" id="telefone" name="telefone" 
+                    pattern="^(9[1236]\d{7}|2\d{8})$" 
+                    placeholder="Ex: 912345678"
+                    required aria-required="true" aria-describedby="tel-help" inputmode="tel" autocomplete="tel">
+                <span id="tel-help" class="help-text">9 dígitos, formato português.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="assunto">Assunto</label>
+                <select id="assunto" name="assunto" required aria-required="true" aria-describedby="assunto-help">
+                    <option value="">-- Seleciona uma opção --</option>
+                    <option value="programacao-web">Programação WEB</option>
+                    <option value="analise-dados">Análise Dados</option>
+                    <option value="ciberseguranca">Cibersegurança</option>
+                    <option value="no-code">Programação NO-CODE</option>
+                    <option value="ux-ui">UX/UI</option>
+                </select>
+                <span id="assunto-help" class="help-text">Escolhe uma área de interesse.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="mensagem">Mensagem</label>
+                <textarea id="mensagem" name="mensagem" required minlength="10" maxlength="1000" aria-required="true" aria-describedby="msg-help char-count"></textarea>
+                <span id="msg-help" class="help-text">Mínimo 10 caracteres.</span>
+                <span id="char-count" class="char-count" aria-live="polite">0 / 1000</span>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="rgpd" name="rgpd" required aria-required="true">
+                <label for="rgpd">Aceito a política de privacidade (RGPD)</label>
+            </div>
+
+            <button type="submit" id="submit-btn">
+                <span class="btn-text">Enviar</span>
+                <span class="btn-loader" aria-hidden="true"></span>
+            </button>
+        </form>
+    </main>
+
+    <footer role="contentinfo">
+        <p id="frase">"A segurança não é um produto, é um processo." — Bruce Schneier</p>
+        <hr>
+        <p><a href="https://pt.wikipedia.org/wiki/Ciberseguran%C3%A7a" target="_blank" rel="noopener noreferrer">Cibersegurança</a></p>
+        <p><a href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-31431" target="_blank" rel="noopener noreferrer">CVE-2026-31431</a></p>
+        <p><a href="https://pt.wikipedia.org/wiki/Rede_de_computadores" target="_blank" rel="noopener noreferrer">Redes de Computadores</a></p>
+        <hr>
+        <p id="img-credit">Imagens: Pexels (domínio público)</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('contact-form');
+            const mensagem = document.getElementById('mensagem');
+            const charCount = document.getElementById('char-count');
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (mensagem && charCount) {
+                mensagem.addEventListener('input', function() {
+                    const len = this.value.length;
+                    charCount.textContent = len + ' / 1000';
+                    charCount.style.color = len > 900 ? 'var(--neon-pink)' : '#555';
+                });
+            }
+
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    if (!form.checkValidity()) {
+                        e.preventDefault();
+                        const firstInvalid = form.querySelector(':invalid');
+                        if (firstInvalid) {
+                            firstInvalid.focus();
+                            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                        return;
+                    }
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                });
+
+                form.querySelectorAll('input, select, textarea').forEach(field => {
+                    field.addEventListener('blur', function() {
+                        this.classList.toggle('valid', this.checkValidity() && this.value);
+                        this.classList.toggle('invalid', !this.checkValidity() && this.value);
+                    });
+                });
+            }
+
+            const menu = document.querySelector('#mobile-menu');
+            const menuLinks = document.querySelector('.nav-links');
+            if (menu && menuLinks) {
+                menu.addEventListener('click', function() {
+                    const expanded = menu.getAttribute('aria-expanded') === 'true';
+                    menu.setAttribute('aria-expanded', !expanded);
+                    menu.classList.toggle('active');
+                    menuLinks.classList.toggle('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
