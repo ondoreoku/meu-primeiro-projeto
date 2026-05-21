@@ -1,2 +1,1 @@
-# Meu Primeiro Projeto
-sqn
+Bem-vindos à nossa galeria!
